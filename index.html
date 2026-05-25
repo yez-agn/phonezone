@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phone Zone</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#0f0f0f;
+    color:white;
+    min-height:100vh;
+    padding:20px;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+}
+
+.logo{
+    text-align:center;
+    font-size:35px;
+    font-weight:bold;
+    color:#00ff99;
+    margin-bottom:40px;
+}
+
+.card{
+    background:#1b1b1b;
+    padding:25px;
+    border-radius:18px;
+    margin-bottom:20px;
+    box-shadow:0 0 15px rgba(0,0,0,0.4);
+    animation:fade .4s ease;
+}
+
+h2{
+    margin-bottom:20px;
+    color:#00ff99;
+}
+
+.buttons{
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+button{
+    padding:16px;
+    border:none;
+    border-radius:12px;
+    background:#00ff99;
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+    font-size:16px;
+    transition:.3s;
+}
+
+button:hover{
+    transform:scale(1.03);
+}
+
+input, textarea, select{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    margin-bottom:15px;
+    background:#2a2a2a;
+    color:white;
+    font-size:15px;
+}
+
+textarea{
+    resize:none;
+    height:100px;
+}
+
+.hidden{
+    display:none;
+}
+
+.back{
+    background:#444;
+    color:white;
+    margin-top:10px;
+}
+
+@keyframes fade{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* BARRE WHATSAPP */
+
+.community-bar{
+
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    width:90%;
+    max-width:500px;
+
+    background:#ffb300;
+    color:black;
+
+    padding:14px 20px;
+    border-radius:18px;
+
+    text-align:center;
+    cursor:pointer;
+
+    box-shadow:0 8px 25px rgba(0,0,0,0.3);
+
+    z-index:999;
+
+    animation:floatBar 2s infinite ease-in-out;
+
+}
+
+.community-bar span{
+
+    display:block;
+    font-weight:bold;
+    font-size:16px;
+
+}
+
+.community-bar small{
+
+    font-size:12px;
+
+}
+
+@keyframes floatBar{
+
+    0%{
+        transform:translateX(-50%) translateY(0px);
+    }
+
+    50%{
+        transform:translateX(-50%) translateY(-4px);
+    }
+
+    100%{
+        transform:translateX(-50%) translateY(0px);
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="logo">
+    📱 PHONE ZONE
+</div>
+
+<!-- PAGE PRINCIPALE -->
+
+<div class="card" id="mainMenu">
+
+    <h2>Choisissez une option</h2>
+
+    <div class="buttons">
+
+        <button onclick="openAchat()">
+            🛒 Achat Direct
+        </button>
+
+        <button onclick="openTroc()">
+            🔄 Troc Téléphone
+        </button>
+
+    </div>
+
+</div>
+
+<!-- ACHAT -->
+
+<div class="card hidden" id="achatMenu">
+
+    <h2>Type d'achat</h2>
+
+    <div class="buttons">
+
+        <button onclick="goNeuf()">
+            📦 Téléphone Neuf
+        </button>
+
+        <button onclick="goVenue()">
+            📱 Téléphone Venue
+        </button>
+
+        <button onclick="openBusiness()">
+            💼 Business
+        </button>
+
+    </div>
+
+    <button class="back" onclick="goHome()">
+        ⬅ Retour
+    </button>
+
+</div>
+
+<!-- BUSINESS -->
+
+<div class="card hidden" id="businessForm">
+
+    <h2>Commande Business</h2>
+
+    <input type="text" id="businessType" placeholder="Type de téléphone">
+
+    <input type="text" id="businessMarque" placeholder="Marque">
+
+    <input type="number" id="businessBudget" placeholder="Budget">
+
+    <textarea id="businessInfo" placeholder="Informations supplémentaires"></textarea>
+
+    <button onclick="sendBusiness()">
+        Envoyer sur WhatsApp
+    </button>
+
+    <button class="back" onclick="goHome()">
+        ⬅ Retour
+    </button>
+
+</div>
+
+<!-- TROC -->
+
+<div class="card hidden" id="trocForm">
+
+    <h2>Formulaire Troc</h2>
+
+    <input type="text" id="trocPhone" placeholder="Téléphone à troquer">
+
+    <select id="complementChoice" onchange="toggleComplement()">
+        <option value="">Complément ?</option>
+        <option value="Oui">Oui</option>
+        <option value="Non">Non</option>
+    </select>
+
+    <input type="number"
+           id="complementAmount"
+           class="hidden"
+           placeholder="Montant à compléter">
+
+    <textarea id="trocInfo"
+    placeholder="Informations supplémentaires"></textarea>
+
+    <button onclick="sendTroc()">
+        Envoyer sur WhatsApp
+    </button>
+
+    <button class="back" onclick="goHome()">
+        ⬅ Retour
+    </button>
+
+</div>
+
+</div>
+
+<script>
+
+const whatsappNumber = "2290196484529";
+
+function hideAll(){
+
+    document.getElementById("mainMenu").classList.add("hidden");
+    document.getElementById("achatMenu").classList.add("hidden");
+    document.getElementById("businessForm").classList.add("hidden");
+    document.getElementById("trocForm").classList.add("hidden");
+
+}
+
+function goHome(){
+
+    hideAll();
+    document.getElementById("mainMenu").classList.remove("hidden");
+
+}
+
+function openAchat(){
+
+    hideAll();
+    document.getElementById("achatMenu").classList.remove("hidden");
+
+}
+
+function openBusiness(){
+
+    hideAll();
+    document.getElementById("businessForm").classList.remove("hidden");
+
+}
+
+function openTroc(){
+
+    hideAll();
+    document.getElementById("trocForm").classList.remove("hidden");
+
+}
+
+function goNeuf(){
+
+    window.location.href = "https://phonezone.yezagnide.workers.dev/";
+
+}
+
+function goVenue(){
+
+      window.location.href = "https://phonezone.yezagnide.workers.dev/";
+
+}
+
+function sendBusiness(){
+
+    let type =
+    document.getElementById("businessType").value;
+
+    let marque =
+    document.getElementById("businessMarque").value;
+
+    let budget =
+    document.getElementById("businessBudget").value;
+
+    let info =
+    document.getElementById("businessInfo").value;
+
+    let message =
+`📱 PHONE ZONE BUSINESS
+
+Bonjour Phone Zone,
+
+Je veux faire une commande Business.
+
+📌 Type :
+${type}
+
+🏷 Marque :
+${marque}
+
+💰 Budget :
+${budget}
+
+📝 Informations :
+${info}`;
+
+    let url =
+`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+
+    window.open(url, "_blank");
+
+}
+
+function toggleComplement(){
+
+    let choice =
+    document.getElementById("complementChoice").value;
+
+    let amount =
+    document.getElementById("complementAmount");
+
+    if(choice === "Oui"){
+
+        amount.classList.remove("hidden");
+
+    }else{
+
+        amount.classList.add("hidden");
+
+    }
+
+}
+
+function sendTroc(){
+
+    let phone =
+    document.getElementById("trocPhone").value;
+
+    let complement =
+    document.getElementById("complementChoice").value;
+
+    let amount =
+    document.getElementById("complementAmount").value;
+
+    let info =
+    document.getElementById("trocInfo").value;
+
+    let message =
+`🔄 DEMANDE DE TROC
+
+Bonjour Phone Zone,
+
+Je veux faire un troc.
+
+📱 Téléphone :
+${phone}
+
+💵 Complément :
+${complement}
+
+💰 Montant :
+${amount}
+
+📝 Informations :
+${info}`;
+
+    let url =
+`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+
+    window.open(url, "_blank");
+
+}
+
+function joinCommunity(){
+
+    window.open(
+    "https://chat.whatsapp.com/LRogbnJBhFMIYn5NKPLSGx?mlu=3&s=cl&p=a"
+    );
+
+}
+
+</script>
+<!-- BARRE COMMUNAUTÉ -->
+
+<div class="community-bar" onclick="joinCommunity()">
+
+    <span>🔥 Rejoignez notre communauté WhatsApp</span>
+
+    <small>
+        Promotions • Arrivages • Bons plans
+    </small>
+
+</div>
+
+</body>
+</html>
